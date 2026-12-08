@@ -7,7 +7,7 @@
 <meta name="description" content="إدارة طلبات الدليفري وتسجيل التوصيلات">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>Delivery Jihad BK</title>
+<title>دليفري أبو علي</title>
 <style>
 :root{--g:#123c35;--g2:#1d6657;--bg:#f2f6f3;--card:#fff;--muted:#68756f;--line:#e1e9e4;--red:#a43a32}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#17231f;padding-bottom:env(safe-area-inset-bottom)}
@@ -38,7 +38,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
 </style>
 </head>
 <body>
-<header><h1>🚚 Delivery Jihad BK</h1><p>طلباتك وسجلّ التوصيل بالتاريخ والساعة</p></header>
+<header><h1>🚚 دليفري أبو علي</h1><p>طلباتك وسجلّ التوصيل بالتاريخ والساعة</p></header>
 <main>
 <section class="stats">
 <div class="stat"><b id="pendingN">0</b><span>بعدا ما وصلت</span></div>
@@ -68,10 +68,10 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
 <button class="soft" id="export">نسخة احتياطية</button>
 <button class="soft" id="install" hidden>تثبيت على الهاتف</button>
 </div>
-<p class="hint" id="status">الطلبات محفوظة على هيدا الجهاز. اعمل نسخة احتياطية بين فترة وفترة.</p>
+<p class="hint" id="status">الطلبات محفوظة على هيدا الجهاز. الترتيب حسب المسافة المباشرة من موقعك، والطلبات التي لا تحتوي إحداثيات تظهر في الآخر. اعمل نسخة احتياطية بين فترة وفترة.</p>
 <div id="list"><div class="empty">ما في طلبات بعد.</div></div>
 </section>
-<footer>Delivery Jihad BK • نسخة شخصية</footer>
+<footer>دليفري أبو علي • نسخة شخصية</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -81,12 +81,43 @@ try{orders=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){orders=[]}
 let filter='pending', current=null, installPrompt=null;
 function persist(){localStorage.setItem(KEY,JSON.stringify(orders));render()}
 function date(v){return v?new Date(v).toLocaleString('ar-LB',{dateStyle:'medium',timeStyle:'short'}):'—'}
-function parseCoords(s){
- let m;
- const pats=[/@(-?\d{1,3}\.\d+),\s*(-?\d{1,3}\.\d+)/,/!3d(-?\d{1,3}\.\d+)!4d(-?\d{1,3}\.\d+)/,/^\s*(-?\d{1,3}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/];
- for(const p of pats){m=s.match(p);if(m){let lat=+m[1],lng=+m[2];if(Math.abs(lat)<=90&&Math.abs(lng)<=180)return {lat,lng}}}
- m=s.match(/(-?\d{1,2}\.\d{4,})\s*,\s*(-?\d{1,3}\.\d{4,})/);
- if(m){let lat=+m[1],lng=+m[2];if(Math.abs(lat)<=90&&Math.abs(lng)<=180)return {lat,lng}}
+function parseCoords(input){
+ const s=String(input||'').trim();
+ if(!s)return null;
+ let candidates=[s];
+ try{candidates.push(decodeURIComponent(s.replace(/\+/g,'%20')))}catch(e){}
+ // Also inspect query-string values, which may contain encoded coordinates.
+ for(const raw of [...candidates]){
+  try{
+   const u=new URL(raw);
+   for(const key of ['q','query','ll','center','destination','daddr','origin']){
+    const v=u.searchParams.get(key);if(v)candidates.push(v);
+   }
+   if(u.hash)candidates.push(u.hash);
+  }catch(e){}
+ }
+ const patterns=[
+  /@(-?\d{1,2}(?:\.\d+)?),\s*(-?\d{1,3}(?:\.\d+)?)/,
+  /!3d(-?\d{1,2}(?:\.\d+)?)!4d(-?\d{1,3}(?:\.\d+)?)/,
+  /(?:[?&](?:q|query|ll|center|destination|daddr|origin)=)(-?\d{1,2}(?:\.\d+)?)[,%2C+\s]+(-?\d{1,3}(?:\.\d+)?)/i,
+  /^\s*(-?\d{1,2}(?:\.\d+)?)[,\s]+(-?\d{1,3}(?:\.\d+)?)\s*$/
+ ];
+ for(const candidate of candidates){
+  const value=String(candidate).replace(/%2C/ig,',').replace(/\+/g,' ');
+  for(const p of patterns){
+   const m=value.match(p);
+   if(m){
+    const lat=Number(m[1]),lng=Number(m[2]);
+    if(Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180)return {lat,lng};
+   }
+  }
+  // Coordinates can appear as a pair inside a longer shared URL.
+  const m=value.match(/(-?\d{1,2}\.\d{4,})\s*,\s*(-?\d{1,3}\.\d{4,})/);
+  if(m){
+   const lat=Number(m[1]),lng=Number(m[2]);
+   if(Math.abs(lat)<=90&&Math.abs(lng)<=180)return {lat,lng};
+  }
+ }
  return null;
 }
 function km(a,b){const r=Math.PI/180,R=6371,d1=(b.lat-a.lat)*r,d2=(b.lng-a.lng)*r,q=Math.sin(d1/2)**2+Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(d2/2)**2;return 2*R*Math.asin(Math.sqrt(q))}
@@ -94,7 +125,7 @@ function add(){
  let link=$('link').value.trim();if(!link){alert('الصق رابط اللوكيشن أولاً');return}
  orders.unshift({id:Date.now().toString(),name:$('name').value.trim()||'طلب جديد',phone:$('phone').value.trim(),link,notes:$('notes').value.trim(),coords:parseCoords(link),createdAt:new Date().toISOString(),deliveredAt:null,done:false});
  ['name','phone','link','notes'].forEach(x=>$(x).value='');filter='pending';document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));persist();
- if(!orders[0].coords)alert('انحفظ الطلب. إذا ما ظهر الترتيب حسب المسافة، جرّب تلصق الإحداثيات بصيغة 33.XXXXX, 35.XXXXX.');
+ if(!orders[0].coords)alert('انحفظ الطلب. إذا كان الرابط مختصراً وما انقرت إحداثياته، افتح Google Maps وانسخ الإحداثيات (مثل 33.XXXXX, 35.XXXXX) والصقها بدل الرابط.');
 }
 function render(){
  $('pendingN').textContent=orders.filter(o=>!o.done).length;
@@ -102,7 +133,7 @@ function render(){
  $('doneN').textContent=orders.filter(o=>o.done&&o.deliveredAt&&new Date(o.deliveredAt).toDateString()===today).length;
  $('totalN').textContent=orders.length;
  let arr=orders.filter(o=>filter==='all'||(filter==='done'?o.done:!o.done));
- if(current)arr.sort((a,b)=>{if(a.done!==b.done)return a.done?1:-1;if(!a.coords)return 1;if(!b.coords)return -1;return km(current,a.coords)-km(current,b.coords)});
+ if(current)arr.sort((a,b)=>{if(a.done!==b.done)return a.done?1:-1;if(!a.coords&&!b.coords)return 0;if(!a.coords)return 1;if(!b.coords)return -1;return km(current,a.coords)-km(current,b.coords)});
  let root=$('list');root.innerHTML='';
  if(!arr.length){root.innerHTML='<div class="empty">ما في طلبات بهالقائمة.</div>';return}
  arr.forEach(o=>{
@@ -123,9 +154,26 @@ function render(){
 }
 $('add').onclick=add;
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render()});
-$('loc').onclick=()=>{if(!navigator.geolocation){alert('المتصفح ما بيدعم تحديد الموقع');return}navigator.geolocation.getCurrentPosition(p=>{current={lat:p.coords.latitude,lng:p.coords.longitude};$('status').textContent='تم تحديد موقعك الحالي. اضغط «رتّب من الأقرب».';render()},()=>alert('اسمح للمتصفح باستخدام موقعك وجرب مجدداً.'),{enableHighAccuracy:true,timeout:15000})};
-$('sort').onclick=()=>{if(!current){alert('حدّد موقعك أولاً');return}filter='pending';document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));render()};
-$('export').onclick=()=>{let blob=new Blob([JSON.stringify(orders,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='delivery-jihad-bk-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)};
+$('loc').onclick=()=>getCurrentLocation(()=>render());
+function showPendingAndSort(){
+ filter='pending';
+ document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));
+ render();
+}
+function getCurrentLocation(onSuccess){
+ if(!navigator.geolocation){alert('المتصفح ما بيدعم تحديد الموقع');return}
+ $('status').textContent='عم نحدّد موقعك لترتيب الطلبات...';
+ navigator.geolocation.getCurrentPosition(p=>{
+  current={lat:p.coords.latitude,lng:p.coords.longitude};
+  $('status').textContent='تم تحديد موقعك. الطلبات مرتّبة من الأقرب إلى الأبعد (مسافة مباشرة).';
+  if(onSuccess)onSuccess();else render();
+ },()=>{
+  $('status').textContent='تعذّر تحديد الموقع. اسمح للموقع باستخدام GPS وجرب مجدداً.';
+  alert('ما قدرنا نحدّد موقعك. فعّل GPS واسمح للمتصفح بالوصول للموقع.');
+ },{enableHighAccuracy:true,timeout:20000,maximumAge:30000});
+}
+$('sort').onclick=()=>{showPendingAndSort();if(current){render();$('status').textContent='الطلبات مرتّبة من الأقرب إلى الأبعد (مسافة مباشرة).'}else getCurrentLocation(()=>{showPendingAndSort();})};
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(orders,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='abu-ali-delivery-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)};
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false});
 $('install').onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('install').hidden=true};
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
