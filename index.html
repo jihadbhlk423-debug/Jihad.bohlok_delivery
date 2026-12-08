@@ -7,7 +7,7 @@
 <meta name="description" content="إدارة طلبات الدليفري وتسجيل التوصيلات">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
-<title>دليفري أبو علي</title>
+<title>Delivery Jihad BK</title>
 <style>
 :root{--g:#123c35;--g2:#1d6657;--bg:#f2f6f3;--card:#fff;--muted:#68756f;--line:#e1e9e4;--red:#a43a32}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#17231f;padding-bottom:env(safe-area-inset-bottom)}
@@ -38,7 +38,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
 </style>
 </head>
 <body>
-<header><h1>🚚 دليفري أبو علي</h1><p>طلباتك وسجلّ التوصيل بالتاريخ والساعة</p></header>
+<header><h1>🚚 Delivery Jihad BK</h1><p>طلباتك وسجلّ التوصيل بالتاريخ والساعة</p></header>
 <main>
 <section class="stats">
 <div class="stat"><b id="pendingN">0</b><span>بعدا ما وصلت</span></div>
@@ -71,7 +71,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:16px}
 <p class="hint" id="status">الطلبات محفوظة على هيدا الجهاز. اعمل نسخة احتياطية بين فترة وفترة.</p>
 <div id="list"><div class="empty">ما في طلبات بعد.</div></div>
 </section>
-<footer>دليفري أبو علي • نسخة شخصية</footer>
+<footer>Delivery Jihad BK • نسخة شخصية</footer>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -125,7 +125,7 @@ $('add').onclick=add;
 document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{filter=b.dataset.filter;document.querySelectorAll('[data-filter]').forEach(x=>x.classList.toggle('active',x===b));render()});
 $('loc').onclick=()=>{if(!navigator.geolocation){alert('المتصفح ما بيدعم تحديد الموقع');return}navigator.geolocation.getCurrentPosition(p=>{current={lat:p.coords.latitude,lng:p.coords.longitude};$('status').textContent='تم تحديد موقعك الحالي. اضغط «رتّب من الأقرب».';render()},()=>alert('اسمح للمتصفح باستخدام موقعك وجرب مجدداً.'),{enableHighAccuracy:true,timeout:15000})};
 $('sort').onclick=()=>{if(!current){alert('حدّد موقعك أولاً');return}filter='pending';document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));render()};
-$('export').onclick=()=>{let blob=new Blob([JSON.stringify(orders,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='abu-ali-delivery-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)};
+$('export').onclick=()=>{let blob=new Blob([JSON.stringify(orders,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='delivery-jihad-bk-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url)};
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;$('install').hidden=false});
 $('install').onclick=async()=>{if(!installPrompt)return;installPrompt.prompt();await installPrompt.userChoice;installPrompt=null;$('install').hidden=true};
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
